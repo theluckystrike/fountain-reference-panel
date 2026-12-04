@@ -16,8 +16,9 @@ export const VIEWER_NEEDED = 'This app has no view for .fountain files, so the s
 
 /** "2026-10-10 1857" in local time, for report file names. */
 export function fileStamp(d: Date): string {
+	const safe = d instanceof Date && Number.isFinite(d.getTime()) ? d : new Date(0);
 	const p = (n: number) => String(n).padStart(2, '0');
-	return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}${p(d.getMinutes())}`;
+	return `${safe.getFullYear()}-${p(safe.getMonth() + 1)}-${p(safe.getDate())} ${p(safe.getHours())}${p(safe.getMinutes())}`;
 }
 
 export default class FountainReferencePanelPlugin extends Plugin {
@@ -33,11 +34,14 @@ export default class FountainReferencePanelPlugin extends Plugin {
 	/** The scan in progress. A second Refresh during a scan waits for this scan and does not start another. */
 	private pending: Promise<ScanResult> | null = null;
 	private settingTab: FountainReferencePanelSettingTab | null = null;
+	private active = false;
 
 	async onload(): Promise<void> {
 		// First: "What's new" reads its state before the settings load (packages/hello). It does not wait.
 		setupHello(this, WHATS_NEW);
+		this.active = true;
 		await this.loadSettings();
+		if (!this.active) return;
 		// No request here: a request needs a GitHub sign in first (Settings, Pro, Sign in with GitHub).
 		const pro = createGitHubSponsors(this.app, this.manifest.id, SPONSORS, this);
 		pro.init();
@@ -55,12 +59,22 @@ export default class FountainReferencePanelPlugin extends Plugin {
 		this.addCommand({ id: 'export-report', name: 'Export a reference report for selected notes', callback: () => void this.openReport() });
 
 		this.app.workspace.onLayoutReady(() => {
+			if (!this.active) return;
 			void pro.refresh();
-			this.registerInterval(window.setInterval(() => void pro.refresh(), PRO_TICK_MS));
+			this.registerInterval(
+				window.setInterval(() => {
+					if (!this.active) return;
+					void pro.refresh();
+				}, PRO_TICK_MS),
+			);
 		});
 	}
 
 	onunload(): void {
+		this.active = false;
+		this.pro = null;
+		this.settingTab = null;
+		this.pending = null;
 		resetPro();
 	}
 
@@ -113,7 +127,7 @@ export default class FountainReferencePanelPlugin extends Plugin {
 		this.renderViews();
 		try {
 			const folders = this.activeFolders();
-			const files = this.app.vault.getFiles().filter((f) => f.extension === 'fountain' && inFolders(f.path, folders));
+			const files = this.app.vault.getFiles().filter((f) => f.extension.toLowerCase() === 'fountain' && inFolders(f.path, folders));
 			const inputs: ScriptInput[] = [];
 			for (const f of files) {
 				try {

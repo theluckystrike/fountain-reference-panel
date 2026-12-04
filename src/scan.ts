@@ -54,12 +54,14 @@ function clip(s: string): string {
 
 /** Replaces each reference with its display text, removes Fountain notes and collapses white space. */
 export function cleanLine(line: string): string {
+	if (typeof line !== 'string' || line.length === 0) return '';
 	const out = line.replace(REF, (_m: string, t: string, d: string | undefined) => (d !== undefined && d.trim() !== '' ? d.trim() : t.trim())).replace(NOTE, ' ');
 	return clip(out.replace(/\s+/g, ' ').trim());
 }
 
 /** The scene heading text of a line, or null if the line is not a scene heading. */
 export function sceneHeading(line: string): string | null {
+	if (typeof line !== 'string') return null;
 	const t = line.trim();
 	let h: string;
 	if (FORCED_SCENE.test(t)) h = t.slice(1);
@@ -74,7 +76,9 @@ export function sceneHeading(line: string): string | null {
  * A scene heading must follow a blank line or the start of the file, as the Fountain syntax requires.
  */
 export function parseFountain(text: string): FountainRef[] {
-	const lines = text.replace(/\r\n?/g, '\n').split('\n');
+	if (typeof text !== 'string' || text.length === 0) return [];
+	const normalized = text.startsWith('\uFEFF') ? text.slice(1) : text;
+	const lines = normalized.replace(/\r\n?/g, '\n').split('\n');
 	const refs: FountainRef[] = [];
 	let inBoneyard = false;
 	let prevBlank = true;
@@ -217,9 +221,10 @@ export function panelStatus(scan: ScanResult | null, activePath: string | null, 
 
 /** Folder list from the settings text: one folder for each line or comma, no leading or trailing "/". */
 export function parseFolders(text: string): string[] {
+	if (typeof text !== 'string') return [];
 	const out: string[] = [];
 	for (const part of text.split(/[\n,]/)) {
-		const f = part.trim().replace(/^\/+|\/+$/g, '');
+		const f = part.replace(/\\/g, '/').trim().replace(/^\/+|\/+$/g, '');
 		if (f !== '' && !out.includes(f)) out.push(f);
 	}
 	return out;
@@ -227,7 +232,12 @@ export function parseFolders(text: string): string[] {
 
 /** True if the path is in one of the folders or their subfolders. An empty list matches each path. */
 export function inFolders(path: string, folders: string[]): boolean {
-	return folders.length === 0 || folders.some((f) => path.startsWith(`${f}/`));
+	if (!Array.isArray(folders) || folders.length === 0) return true;
+	const normPath = (typeof path === 'string' ? path : '').replace(/\\/g, '/').replace(/^\/+/, '');
+	return folders.some((f) => {
+		const clean = (typeof f === 'string' ? f : '').replace(/\\/g, '/').trim().replace(/^\/+|\/+$/g, '');
+		return clean !== '' && normPath.startsWith(`${clean}/`);
+	});
 }
 
 function cell(s: string): string {

@@ -15,7 +15,7 @@ export const DEFAULT_SETTINGS: FountainReferencePanelSettings = {
 
 /** Fills gaps and drops bad values from saved data, so old or hand-edited data.json never breaks the plugin. */
 export function normalizeSettings(saved: Partial<FountainReferencePanelSettings> | null | undefined): FountainReferencePanelSettings {
-	const s = saved ?? {};
+	const s = saved && typeof saved === 'object' ? saved : {};
 	return {
 		folders: typeof s.folders === 'string' ? s.folders : DEFAULT_SETTINGS.folders,
 	};
