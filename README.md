@@ -125,3 +125,22 @@ After a successful check, Pro can work offline for up to 14 days. Sign out or a 
 ## Support
 
 When you report a problem, include your Obsidian version and, if possible, a short sample script. Give the source path, the target note path and the reference text. These items help us check the same case without your full vault.
+
+## Thirty-second quickstart
+
+1. Open Obsidian Settings, select Community plugins, and enable Fountain Reference Panel.
+2. Open the Fountain Reference Panel settings tab to review default vault options.
+3. Run the main command from the Obsidian command palette to test it on any note.
+
+## Free and Pro comparison
+
+| Feature | Free | NoteMods Pro ($29 once or $9 monthly) |
+| --- | --- | --- |
+| Core plugin workflow | Included | Included |
+| Saved presets and Pro options | Limited | Included across all 278+ NoteMods plugins |
+| Activation method | None needed | Instant GitHub sign-in with no license keys |
+| Obsidian Starter Vaults | [35 free Starter Vaults](https://notemods.com/starter-vault/) | [35 free Starter Vaults](https://notemods.com/starter-vault/) |
+
+- [Get lifetime Pro ($29 once)](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=690565)
+- [Try 60 free Obsidian browser tools](https://notemods.com/tools/)
+- [Download 35 Obsidian Starter Vaults](https://notemods.com/starter-vault/)
